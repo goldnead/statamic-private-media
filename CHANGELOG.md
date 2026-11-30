@@ -1,11 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-11-30)
 
 ### Fixed
 
 - A failing audit write (missing table, database down) no longer turns a delivered file or a refusal into a 500. The failure is logged as an error with a runbook line.
 - `private-media:prune` fails on a non-numeric `--days` instead of silently using the configured retention, and no longer loops forever when a delete removes no rows. It now exits with a failure and says so when rows older than the retention could not be deleted.
+- A stream that ends before its announced length is logged as a warning (`private-media: stream ended early`) with the missing byte count. The headers are already sent at that point, so the log is the only trace.
+- `PrivateMedia::url()` logs a warning when no link can be built (invalid resource or asset, delivery route not registered). A guest and an empty optional asset field still get no link, and no log line.
+- Without a `MediaAccess` binding, every private file stays closed; this is now logged once per process, naming `goldnead/statamic-entitlements` 1.3 or later as the fix.
+
+### Upgrading
+
+Minor, not patch: `private-media:prune` now exits with a failure code and an error message in cases where it used to exit 0 (rows that cannot be deleted, a non-numeric `--days`), so scripts that check the exit code will see a different result. No migration, no new config key, no Control-Panel bundle change.
 
 ## 0.1.2 (2026-11-16)
 
